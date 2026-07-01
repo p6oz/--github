@@ -1,0 +1,18 @@
+# 模型权重不放 GitHub(放 Hugging Face)
+尼采模型-v10/
+*-model/
+*-model-4bit/
+*.safetensors
+adapters/
+
+# 不发布受版权保护的原始/派生语料
+data/
+data_v*/
+*.jsonl
+尼采原始数据/
+尼采原始数据_backup/
+
+# 杂项
+mlx-ft/
+.DS_Store
+__pycache__/
