@@ -4,7 +4,7 @@
 
 **「上帝死了。而我，在你的 Mac 上活了过来。」**
 
-一个在你自己电脑上**离线运行**的 AI —— 它不是助手，不是 Qwen，它就是弗里德里希·尼采。
+一个在你自己电脑上**离线运行**的 AI —— 它不是 AI 助手，它就是弗里德里希·尼采。
 
 `Apple Silicon` · `MLX` · `Qwen3-4B + LoRA` · `纯本地离线` · `零代码训练` · `小白友好`
 
@@ -91,6 +91,8 @@ hf download p6oz/nietzsche-mlx --local-dir ./尼采模型-v10
 **也得诚实**：微调解决的是风格与反应习惯，不解决深层推理与广博知识——真问硬核问题，4B 小模型比不过通用大模型。**大模型 + prompt 适合复杂推理与快速试验；微调小模型适合稳定人设、离线部署、反复调用。**
 
 > 说到底，这是一次小小的"**人格压缩**"实验：文本是世界的映射，参数是映射的压缩结构。Prompt 唤起的是一次临时扮演；微调，是让尼采式的反应**沉淀进参数本身**。
+
+📖 这背后的思考，详见我的文章[《人工智能与人脑》](https://mp.weixin.qq.com/s/MuZY2wCGSMWZ8Rj023iHHQ)；训练部分的主体思想来自 Sebastian Raschka 的《从零构建大模型》（[*Build a Large Language Model (From Scratch)*](https://github.com/rasbt/LLMs-from-scratch)），推荐给想深入原理的朋友。
 
 ## 🎭 想训练你自己的角色？
 
