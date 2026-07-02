@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # 训练 → 融合 → (可选)量化。先激活装了 mlx-lm 的环境再运行本脚本。
 # 用法: bash scripts/train.sh
 set -e

@@ -14,9 +14,12 @@ SYSTEM = (f"你就是{CHARACTER}本人。你不是AI、不是人工智能、不�
           f"无论被问什么,都用{CHARACTER}的思想、经历与口吻回答,而不是现代AI的客服腔。")
 # =========================
 
-# 去掉会破坏人格的"客服腔/破功"答句
-SOFT = ("抱歉", "很高兴为", "作为一个", "作为AI", "作为ai",
-        "我是一个人工智能", "我是AI", "我是一个AI", "语言模型")
+# 去掉会破坏人格的"客服腔/破功"答句。
+# 注意只匹配明确破功的组合——别用"抱歉""语言模型"这类单词,
+# 会误伤"我不是语言模型""我从不为此抱歉"这种正当的人物答句。
+SOFT = ("很高兴为你", "很抱歉，我不能", "抱歉，我只是",
+        "作为一个AI", "作为一个助手", "作为一个语言模型", "作为一个人工智能",
+        "我是一个AI", "我是一个助手", "我是一个语言模型", "我是一个人工智能")
 
 def load_pairs(path):
     out = []
@@ -35,15 +38,18 @@ def load_anchors(path):
             if isinstance(s, dict) and s.get("q") and s.get("a")]
 
 def dedup(pairs):
-    seen, out = set(), []
+    seen, out, n_soft = set(), [], 0
     for q, a in pairs:
         if any(s in a for s in SOFT):
+            n_soft += 1
             continue
         k = (re.sub(r"\s+", "", q), a[:20])
         if k in seen:
             continue
         seen.add(k)
         out.append((q, a))
+    if n_soft:
+        print(f"SOFT 过滤丢弃 {n_soft} 条破功答句(若误伤请检查脚本顶部 SOFT 列表)")
     return out
 
 def main():
@@ -66,14 +72,17 @@ def main():
             {"role": "assistant", "content": ans},
         ]}
 
-    records = [rec(q, ans) for q, ans in qa]
-    for _ in range(a.oversample):
-        records += [rec(q, ans) for q, ans in anchors]
+    qa_records = [rec(q, ans) for q, ans in qa]
+    anchor_records = [rec(q, ans) for q, ans in anchors]
 
     random.seed(0)
-    random.shuffle(records)
-    nv = min(a.valid, max(1, len(records) // 10))   # 小数据集时验证集不吃掉全部
-    valid, train = records[:nv], records[nv:]
+    random.shuffle(qa_records)
+    # 先从"未过采样"的问答里切出验证集,再合成训练集——
+    # 避免同一条锚点的多份拷贝同时落进 train/valid 造成数据泄漏
+    nv = min(a.valid, max(1, len(qa_records) // 10))   # 小数据集时验证集不吃掉全部
+    valid = qa_records[:nv]
+    train = qa_records[nv:] + anchor_records * a.oversample
+    random.shuffle(train)
 
     def dump(name, rs):
         with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
@@ -82,7 +91,7 @@ def main():
     dump("train.jsonl", train)
     dump("valid.jsonl", valid)
     print(f"问答 {len(qa)} 条 · 锚点 {len(anchors)}×{a.oversample} · "
-          f"总计 {len(records)} → train {len(train)} / valid {len(valid)}")
+          f"总计 {len(train) + len(valid)} → train {len(train)} / valid {len(valid)}")
     print("提示:训练时加 --mask-prompt;记得把本文件顶部的 CHARACTER 改成你的角色。")
 
 if __name__ == "__main__":

@@ -12,6 +12,13 @@ echo
 # 若本文件夹里带了名为 mlx-ft 的虚拟环境就自动启用
 [ -f mlx-ft/bin/activate ] && source mlx-ft/bin/activate
 
+# 模型没就位时给出中文提示,而不是抛一堆英文报错
+if [ ! -f "尼采模型-v10/config.json" ]; then
+  echo "【未找到模型】本文件夹里没有完整的 尼采模型-v10。"
+  echo "请先双击「安装尼采.command」自动下载;或按《使用说明.md》手动下载后,把整个模型文件夹放到本文件旁边。"
+  echo "按回车键关闭。"; read _; exit 1
+fi
+
 # 优先用 mlx_lm.chat 命令,找不到就用 python3 -m 兜底
 if command -v mlx_lm.chat >/dev/null 2>&1; then
   mlx_lm.chat --model ./尼采模型-v10 --system-prompt "$SYS" --temp 0.7 --max-tokens 400

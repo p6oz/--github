@@ -32,8 +32,12 @@ def main():
     for fn in sorted(os.listdir(a.src)):
         if not fn.endswith(".txt"):
             continue
-        text = open(os.path.join(a.src, fn), encoding="utf-8").read()
-        for para in text.split("\n"):
+        path = os.path.join(a.src, fn)
+        try:
+            text = open(path, encoding="utf-8").read()
+        except UnicodeDecodeError:                       # 兼容 GBK 编码的中文 txt
+            text = open(path, encoding="gbk", errors="ignore").read()
+        for para in text.splitlines():                   # 兼容 \r\n 换行
             t = para.strip("　 \t")
             if not t or not good(t, a.min, a.max):
                 continue
@@ -44,6 +48,8 @@ def main():
             pool.append({"book": fn[:-4], "text": t})
 
     json.dump(pool, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if not pool:
+        print("⚠️ 未切出任何段落:请检查 txt 编码(UTF-8/GBK)、段落是否以中文句号/问号/感叹号等结尾。")
     print(f"共切分出 {len(pool)} 段候选,已写入 {a.out}")
     print("下一步:把每段改写成一问一答,存成 qa.jsonl(每行 {\"q\":..,\"a\":..})")
 
